@@ -1,0 +1,123 @@
+﻿<div class="container-fluid mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-link-45deg"></i> Paragraph Mapping Manager</h5>
+            <button type="button" class="btn btn-sm btn-light" onclick="saveMapping()">
+                <i class="bi bi-save"></i> Save Mapping
+            </button>
+        </div>
+        <div class="card-body bg-light">
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="p-3 bg-white border rounded shadow-sm">
+                        <label class="fw-bold mb-2 text-primary">Source: မူရင်းကျမ်း (Mula)</label>
+                        <select id="sourceBook" class="form-select mb-3" onchange="loadParagraphs('source')">
+                            <option value="">-- ကျမ်းစာရွေးပါ --</option>
+                            @foreach (var book in ViewBag.Books)
+                            {
+                                <option value="@book.ID">@book.BookName</option>
+                            }
+                        </select>
+                        <div id="sourceParaList" class="list-group overflow-auto" style="max-height: 400px;">
+                            <p class="text-muted small p-3">ကျမ်းစာရွေးချယ်လျှင် အပိုဒ်များ ဤနေရာတွင် ပေါ်လာပါမည်...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-center justify-content-center">
+                    <div class="text-center">
+                        <i class="bi bi-arrow-left-right h2 text-muted"></i>
+                        <div class="mt-2">
+                            <select id="relationType" class="form-select form-select-sm">
+                                <option value="Atthakatha">Atthakatha</option>
+                                <option value="Tika">Tika</option>
+                                <option value="Nissaya">Nissaya</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="p-3 bg-white border rounded shadow-sm">
+                        <label class="fw-bold mb-2 text-success">Target: ချိတ်ဆက်မည့်ကျမ်း (Related)</label>
+                        <select id="targetBook" class="form-select mb-3" onchange="loadParagraphs('target')">
+                            <option value="">-- ကျမ်းစာရွေးပါ --</option>
+                            @foreach (var book in ViewBag.Books)
+                            {
+                                <option value="@book.ID">@book.BookName</option>
+                            }
+                        </select>
+                        <div id="targetParaList" class="list-group overflow-auto" style="max-height: 400px;">
+                            <p class="text-muted small p-3">ကျမ်းစာရွေးချယ်လျှင် အပိုဒ်များ ဤနေရာတွင် ပေါ်လာပါမည်...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .list-group-item.active { background-color: #e9ecef; border-color: #dee2e6; color: #000; font-weight: bold; border-left: 5px solid #0d6efd; }
+    .para-item { cursor: pointer; transition: 0.2s; }
+    .para-item:hover { background-color: #f8f9fa; }
+</style>
+<script>
+    let selectedSourceId = null;
+    let selectedTargetId = null;
+    
+    function loadParagraphs(type) {
+        const bookId = type === 'source' ? $('#sourceBook').val() : $('#targetBook').val();
+        const listDiv = type === 'source' ? $('#sourceParaList') : $('#targetParaList');
+
+        if (!bookId) return;
+
+        listDiv.html('<div class="text-center p-3"><div class="spinner-border spinner-border-sm text-primary"></div></div>');
+
+        
+        // Paragraph များဆွဲထုတ်ရန် API လှမ်းခေါ်ခြင်း
+        $.get(`/Paragraphs/GetParagraphsByBook?bookId=${bookId}`, function(data) {
+            listDiv.empty();
+            data.forEach(p => {
+                listDiv.append(`
+                    <button type="button" class="list-group-item list-group-item-action para-item"
+                            onclick="selectPara('${type}', ${p.id}, this)">
+                        [${p.paragraphNo}] ${p.sectionTitle}
+                    </button>
+                `);
+            });
+        });
+    }
+
+    function selectPara(type, id, element) {
+        if (type === 'source') {
+            selectedSourceId = id;
+            $('#sourceParaList .para-item').removeClass('active text-primary');
+        } else {
+            selectedTargetId = id;
+            $('#targetParaList .para-item').removeClass('active text-success');
+        }
+        $(element).addClass('active ' + (type === 'source' ? 'text-primary' : 'text-success'));
+    }
+    console.log(selectedSourceId);
+    console.log(selectedTargetId);
+
+    function saveMapping() {
+        const data = {
+            SourceParagraphId: selectedSourceId,
+            LinkedParagraphId: selectedTargetId,
+            RelationType: $('#relationType').val()
+        };
+
+        $.ajax({
+            url: '/Mappings/SaveMapping',
+            type: 'POST',
+            contentType: 'application/json', // FromBody သုံးထားရင် ဒါလိုအပ်ပါတယ်
+            data: JSON.stringify(data),
+            success: function(res) {
+                if(res.success) alert(res.message);
+                else alert(res.message);
+            }
+        });
+    }
+</script>

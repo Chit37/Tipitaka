@@ -1,0 +1,91 @@
+﻿@model IEnumerable<Tipitaka.Entities.ViewModels.PDFViewModel>
+
+<style>
+    body {
+        background-color: #f0f0f0;
+    }
+
+    /* စာအုပ်တစ်မျက်နှာစာ Layout */
+    .book-page {
+        width: 176mm; /* စာအုပ်ဆိုဒ်အလိုက်ချိန်ရန် */
+        min-height: 250mm;
+        padding: 25mm 20mm;
+        margin: 20px auto;
+        background: #fff;
+        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        font-family: 'Pyidaungsu', serif;
+        position: relative;
+        color: #333;
+    }
+
+    /* Header: စာအုပ်အမည်နှင့် စာမျက်နှာနံပါတ် */
+    .page-header {
+        display: flex;
+        justify-content: flex-end;
+        font-size: 0.9rem;
+        color: #dc3545; /* Screenshot ထဲကလို အနီရောင်သန်းသောအရောင် */
+        border-bottom: 1px solid #eee;
+        margin-bottom: 30px;
+    }
+
+    /* Section Title */
+    .section-header {
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: bold;
+    }
+
+    /* စာသားများ */
+    .content-area {
+        line-height: 2.2;
+        text-align: justify;
+        font-size: 1.15rem;
+    }
+
+    .para-mark {
+        font-weight: bold;
+        color: #000;
+        margin-right: 5px;
+    }
+
+    /* Print ထုတ်လျှင် စာမျက်နှာအလိုက် ဖြတ်ရန် */
+    @@media print {
+        .book-page {
+            margin: 0;
+            box-shadow: none;
+            page-break-after: always;
+        }
+
+        body {
+            background: none;
+        }
+    }
+</style>
+
+@if (Model.Any())
+{
+    @foreach (var pageGroup in Model.GroupBy(x => x.PageNo))
+    {
+        <div class="book-page">
+            <div class="page-header">
+                <span>@pageGroup.First().BookName @pageGroup.Key</span>
+            </div>
+
+            <div class="section-header">
+                <h5>@pageGroup.First().SectionTitle</h5>
+            </div>
+
+            <div class="content-area">
+                @foreach (var item in pageGroup)
+                {
+                    <span class="para-mark">[@item.ParagraphNo]</span>
+                    @Html.Raw(item.TextContent)
+                }
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-info mt-5">ဒေတာမရှိသေးပါ။</div>
+}

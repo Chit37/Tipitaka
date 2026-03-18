@@ -1,0 +1,123 @@
+﻿@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@model IPagedList<Tipitaka.Entities.ViewModels.ParagraphViewModel>
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Books" asp-action="Index">Books</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Sections" asp-action="Index">Sections</a></li>
+            <li class="breadcrumb-item active">Paragraphs</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold">
+                    @if (ViewBag.SectionTitle != null)
+                    {
+                        <span class="text-muted">Section:</span> 
+                        @ViewBag.SectionTitle
+                    }
+                    else
+                    {
+                        <span>All Paragraphs</span>
+                    }
+                </h5>
+            </div>
+            <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#createModal">
+                <i class="bi bi-plus-lg"></i> Add Paragraph
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Book & Section</th>
+                        <th>Para No.</th>
+                        <th>Type</th>
+                        <th>Sort</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <small class="text-muted d-block">@item.BookName</small>
+                                <span class="fw-semibold">@item.SectionTitle</span>
+                            </td>
+                            <td><span class="badge bg-dark">@item.ParagraphNo</span></td>
+                            <td>
+                                @if (item.IsIntro == true)
+                                {
+                                    <span class="badge bg-warning text-dark">Intro</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-dark border">Regular</span>
+                                }
+                            </td>
+                            <td>@item.SortOrder</td>
+                            <td class="text-center">
+                                <a asp-controller="Texts" asp-action="Create" asp-route-paragraphId="@item.ID"
+                                   class="btn btn-sm btn-outline-info me-2" title="Add Text Content">
+                                    <i class="bi bi-file-earmark-plus"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.ID" class="text-primary me-2"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Delete" asp-route-id="@item.ID" class="text-danger"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white py-3">
+            @Html.PagedListPager(Model, page => Url.Action("Index", new { page }),
+            new PagedListRenderOptions { UlElementClasses = new string[] { "pagination", "pagination-sm", "justify-content-end", "mb-0" } })
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="createModalLabel">Add New Paragraph</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="Create" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="SectionsId" value="@ViewBag.CurrentSectionId" />
+                    <input type="hidden" name="BookId" value="@ViewBag.CurrentBookId" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Paragraph Number</label>
+                        <input name="ParagraphNo" class="form-control" placeholder="e.g. 101" required />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label fw-bold">Sort Order</label>
+                            <input name="SortOrder" type="number" class="form-control" value="1" required />
+                        </div>
+                        <div class="col-6 mb-3 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input name="IsIntro" class="form-check-input" type="checkbox" value="true" id="isIntroCheck">
+                                <label class="form-check-label" for="isIntroCheck">Is Introduction?</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-success px-4">Save Paragraph</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

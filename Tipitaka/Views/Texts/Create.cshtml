@@ -1,0 +1,48 @@
+﻿@model Tipitaka.Entities.ViewModels.TextsViewModel
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">Add Text for Paragraph: @ViewBag.ParagraphNo</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="ID"/>
+                <input type="hidden" asp-for="ParagraphId" />
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="TextType" class="form-label fw-bold"></label>
+                        <select asp-for="TextType" class="form-select">
+                            <option value="Mula">Mula</option>
+                            <option value="Atthakatha">Atthakatha</option>
+                            <option value="Atthakatha">Tika</option>
+                            <option value="Atthakatha">Innya</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="TextLanguage" class="form-label fw-bold"></label>
+                        <select asp-for="TextLanguage" class="form-select">
+                            <option value="Pali">Pali</option>
+                            <option value="Myanmar">Myanmar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PageNo" class="form-label fw-bold">Page No (စာမျက်နှာ)</label>
+                        <input asp-for="PageNo" type="number" class="form-control" placeholder="e.g. 15" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="TextContent" class="form-label fw-bold"></label>
+                    <textarea id="summernote" asp-for="TextContent" class="form-control"></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+                    <button type="submit" class="btn btn-primary">Save Content</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

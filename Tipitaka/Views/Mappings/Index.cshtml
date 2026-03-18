@@ -1,0 +1,44 @@
+﻿
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4><i class="bi bi-list-ul"></i> Paragraph Mappings List</h4>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Mapping</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Source Book</th>
+                        <th>Source Para</th>
+                        <th><i class="bi bi-arrow-right"></i></th>
+                        <th>Linked Book</th>
+                        <th>Linked Para</th>
+                        <th>Type</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            <td>@m.SourceBookName</td>
+                            <td><span class="badge bg-primary">@m.SourceParaNo</span></td>
+                            <td><i class="bi bi-link"></i></td>
+                            <td>@m.LinkedBookName</td>
+                            <td><span class="badge bg-success">@m.LinkedParaNo</span></td>
+                            <td><span class="text-muted">@m.RelationType</span></td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteMapping(@m.ID)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
