@@ -1,0 +1,11 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs
+/Tipitaka/bin/Debug/net9.0
+/Tipitaka/obj
+/Tipitaka.Data/bin/Debug/net9.0
+/Tipitaka.Data/obj
+/Tipitaka.Entities/bin/Debug/net9.0
+/Tipitaka.Entities/obj
